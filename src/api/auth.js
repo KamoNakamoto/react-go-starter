@@ -1,4 +1,3 @@
-// В режиме разработки Vite пересылает /api в Go. Сессия передаётся в cookie.
 async function request(path, body) {
   const method = body === undefined ? 'GET' : 'POST'
   let response
@@ -13,10 +12,14 @@ async function request(path, body) {
     throw new Error('Нет соединения с сервером. Попробуйте ещё раз.')
   }
 
+  if (response.status === 204) {
+    return { delivery: response.headers.get('X-Reset-Delivery') }
+  }
   const data = await response.json().catch(() => null)
   if (response.status === 404 || response.status === 501) {
     throw new Error(`Обработчик ${method} /api${path} пока не подключён.`)
   }
+  if (response.status === 429) throw new Error('Слишком много попыток. Подождите немного.')
   if (response.status >= 500) {
     throw new Error('Сервер недоступен. Попробуйте позже.')
   }

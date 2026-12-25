@@ -8,3 +8,4 @@ dist/
 /backend/tmp/
 *.test
 .DS_Store
+.local/

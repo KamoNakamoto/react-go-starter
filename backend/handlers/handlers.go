@@ -2,10 +2,10 @@ package handlers
 
 import (
 	"context"
+	"database/sql"
 	"net/http"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/labstack/echo/v5"
 
 	"github.com/KamoNakamoto/react-go-starter/backend/models"
@@ -13,7 +13,7 @@ import (
 )
 
 type Handler struct {
-	DB *pgxpool.Pool
+	DB *sql.DB
 }
 
 func (h *Handler) Hello(c *echo.Context) error {
@@ -29,7 +29,7 @@ func (h *Handler) Health(c *echo.Context) error {
 	defer cancel()
 
 	var result int
-	err := h.DB.QueryRow(ctx, queries.Health).Scan(&result)
+	err := h.DB.QueryRowContext(ctx, queries.Health).Scan(&result)
 	if err != nil || result != 1 {
 		return c.JSON(http.StatusServiceUnavailable, models.Health{Status: "error", Database: "unavailable"})
 	}

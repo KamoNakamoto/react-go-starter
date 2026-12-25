@@ -39,9 +39,20 @@ func run() error {
 		defer pool.Close()
 	}
 
+	store, err := db.Open(ctx, pool, ".local/accounts.db")
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	if pool == nil {
+		log.Println("SQLite: .local/accounts.db")
+	} else {
+		log.Println("PostgreSQL подключён")
+	}
+
 	e := echo.New()
 	e.Use(middleware.RequestLogger(), middleware.Recover())
-	routes.Register(e, pool)
+	routes.Register(e, store)
 
 	port := cmp.Or(os.Getenv("API_PORT"), "8080")
 	server := echo.StartConfig{Address: "127.0.0.1:" + port, HideBanner: true}
