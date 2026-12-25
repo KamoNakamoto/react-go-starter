@@ -2,6 +2,18 @@
 
 Фронтенд на React, API на Echo v5, PostgreSQL через pgxpool. Для работы без базы достаточно Node.js с npm и Go 1.25+.
 
+## Установка Go на Linux x64 без sudo
+
+Для первой установки в Bash понадобятся `curl` и `tar`. Если `go version` уже показывает Go 1.25 или новее, переходи к запуску. Если папка `~/.local/go` уже существует, не распаковывай архив поверх неё.
+
+```bash
+mkdir -p ~/.local
+curl -fsSL "https://go.dev/dl/$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n1).linux-amd64.tar.gz" | tar -xz -C ~/.local
+echo 'export PATH="$HOME/.local/go/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+go version
+```
+
 ## Запуск
 
 В корне проекта установи зависимости и запусти оба сервера.
@@ -17,7 +29,19 @@ npm run dev:all
 - [GET /api/hello](http://localhost:5173/api/hello) возвращает `{"message":"Hello from Go!"}` через прокси Vite.
 - [GET /api/health](http://localhost:5173/api/health) проверяет API и подключение к базе. Без базы ожидай `{"status":"ok","database":"disabled"}`.
 
-Для работы только с бэкендом запусти `npm run dev:api` или выполни `cd backend` и `go run .` без автоперезапуска. API доступен по адресу http://127.0.0.1:8080/api/hello. Для отдельного запуска Vite используй `npm run dev`.
+Для отдельного запуска Vite используй `npm run dev`.
+
+## Запуск только бэкенда
+
+Выполни из корня проекта в отдельном терминале. Для этого варианта нужен только Go.
+
+```bash
+cd backend
+go mod download
+go run .
+```
+
+Проверь ответ на http://127.0.0.1:8080/api/hello. Для запуска с автоперезапуском используй `npm run dev:api` из корня проекта после `npm ci`.
 
 ## Как добавить маршрут
 
