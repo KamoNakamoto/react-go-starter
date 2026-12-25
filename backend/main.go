@@ -1,21 +1,49 @@
 package main
 
 import (
-	"encoding/json"
+	"cmp"
+	"context"
+	"errors"
 	"log"
-	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/joho/godotenv"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
+
+	"github.com/KamoNakamoto/react-go-starter/backend/db"
+	"github.com/KamoNakamoto/react-go-starter/backend/routes"
 )
 
-func helloHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{
-		"message": "Hello from Go!",
-	})
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
 }
 
-func main() {
-	http.HandleFunc("GET /api/hello", helloHandler)
+func run() error {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return errors.New("проверь формат и права доступа к backend/.env")
+	}
 
-	log.Println("Backend running on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := db.Connect(ctx, os.Getenv("DATABASE_URL"))
+	if err != nil {
+		return err
+	}
+	if pool != nil {
+		defer pool.Close()
+	}
+
+	e := echo.New()
+	e.Use(middleware.RequestLogger(), middleware.Recover())
+	routes.Register(e, pool)
+
+	port := cmp.Or(os.Getenv("API_PORT"), "8080")
+	server := echo.StartConfig{Address: "127.0.0.1:" + port, HideBanner: true}
+	return server.Start(ctx, e)
 }

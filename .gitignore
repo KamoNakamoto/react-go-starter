@@ -3,3 +3,8 @@ dist/
 .env
 .env.*
 !.env.example
+/backend/backend
+/backend/backend.exe
+/backend/tmp/
+*.test
+.DS_Store
